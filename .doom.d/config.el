@@ -564,3 +564,7 @@ _q_: quit this menu                         _r_: restart emacs
   (setq gptel-api-key #'gptel-api-key-from-auth-source))
 
 (remove-hook 'org-mode-hook #'+literate-enable-recompile-h)
+
+(dolist (approval '((eval add-hook 'after-save-hook #'+literate-tangle-h nil t)
+                    (eval add-hook 'after-save-hook #'org-babel-tangle nil t)))
+  (add-to-list 'safe-local-variable-values approval))
