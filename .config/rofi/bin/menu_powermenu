@@ -3,8 +3,8 @@ dir="$HOME/.config/rofi/themes"
 rofi_command="rofi -theme $dir/powermenu.rasi"
 
 uptime=$(uptime -p | sed -e 's/up //g')
-cpu=$(sh ~/.config/rofi/bin/usedcpu)
-memory=$(sh ~/.config/rofi/bin/usedram)
+cpu=$(bash ~/.config/rofi/bin/usedcpu)
+memory=$(bash ~/.config/rofi/bin/usedram)
 
 # Options
 shutdown="󰐥" #Hex f0425

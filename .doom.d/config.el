@@ -11,10 +11,11 @@
 (setq user-full-name "Levi Crews"
       user-mail-address "levigcrews@gmail.com")
 
-(setq auto-save-visited-mode t
-      auto-revert-mode t
-      auto-save-default nil
+(setq auto-save-default nil
       make-backup-files nil)
+
+(auto-save-visited-mode 1)
+(global-auto-revert-mode 1)
 
 (setq doom-themes-enable-italic t)
 (load-theme 'doom-zenburn t)
@@ -141,6 +142,27 @@ _q_: quit this menu                         _r_: restart emacs
   '((sequence "TODO(t)" "NEXT(n)" "ONGO(o!)" "WAIT(w@/!)" "|" "DONE(d)" "KILL(k)")
     (sequence "SPEC(i)" "KNOW(u!)" "EVAL(e!)" "|" "READ(r)")
     (sequence "FILL(f)" "LINK(l)" "|" "DONE(d)"))))
+
+(after! org
+  (setq org-agenda-files
+        '("~/Dropbox/org/roam/projects/"
+          "~/Dropbox/org/roam/teaching/"
+          "~/Dropbox/org/roam/writing-inbox.org"
+          "~/Dropbox/org/roam/reading-inbox.org"
+          "~/Dropbox/org/roam/system.org"
+          "~/Dropbox/org/roam/system-intake.org"
+          "~/Dropbox/org/roam/system-gardening.org"
+          "~/Dropbox/org/roam/system-projectshape.org"
+          "~/Dropbox/org/roam/system-projectexecute.org"
+          "~/Dropbox/org/roam/system-projectpublish.org"
+          "~/Dropbox/org/conferences.org"
+          "~/Dropbox/org/seminars.org"
+          "~/Dropbox/org/referee.org"
+          "~/Dropbox/org/meetings.org"
+          "~/Dropbox/org/career.org"
+          "~/Dropbox/org/church.org"
+          "~/Dropbox/org/home.org"
+          "~/Dropbox/org/habits.org")))
 
 (use-package! org-super-agenda
   :after org-agenda
@@ -337,17 +359,18 @@ _q_: quit this menu                         _r_: restart emacs
                     (and (windowp window) (window-buffer window)))))
       (when (and (buffer-live-p buffer) (integer-or-marker-p position))
         (with-current-buffer buffer
-          (save-excursion
-            (goto-char position)
-            (let* ((link (org-element-context))
-                   (id (org-element-property :path link)))
-              (when (and (eq (org-element-type link) 'link)
-                         (equal (org-element-property :type link) "id"))
-                (or (condition-case nil
-                        (when-let ((node (org-roam-node-from-id id)))
-                          (org-roam-node-context-title node))
-                      (error nil))
-                    (concat "id:" id)))))))))
+          (when (derived-mode-p 'org-mode)
+            (save-excursion
+              (goto-char position)
+              (let* ((link (org-element-context))
+                     (id (org-element-property :path link)))
+                (when (and (eq (org-element-type link) 'link)
+                           (equal (org-element-property :type link) "id"))
+                  (or (condition-case nil
+                          (when-let ((node (org-roam-node-from-id id)))
+                            (org-roam-node-context-title node))
+                        (error nil))
+                      (concat "id:" id))))))))))
 
   (org-link-set-parameters "id" :help-echo #'lgc/org-roam-id-help-echo))
 
@@ -383,6 +406,14 @@ _q_: quit this menu                         _r_: restart emacs
            (file "~/Dropbox/org/templates/daily.template")
            :if-new (file+head "%<%Y-%m-%d>.org"
                               "#+title: %<%d-%B-%Y>\n"))
+          ("i" "intake log" entry "* %U %?"
+           :target (file+head+olp "%<%Y-%m-%d>.org"
+                                  "#+title: %<%d-%B-%Y>\n%[~/Dropbox/org/templates/daily.template]"
+                                  ("intake log")))
+          ("s" "scratchpad" entry "* %U %?"
+           :target (file+head+olp "%<%Y-%m-%d>.org"
+                                  "#+title: %<%d-%B-%Y>\n%[~/Dropbox/org/templates/daily.template]"
+                                  ("scratchpad")))
           ("w" "weekly review" plain
            (file "~/Dropbox/org/templates/review-week.template")
            :if-new (file+head "%<%Y-%m-%d>.org"
