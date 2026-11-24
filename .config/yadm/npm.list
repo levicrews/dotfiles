@@ -1,3 +1,4 @@
+@aloth/olcli
 @bazel/bazelisk
 @openai/codex
 @loongphy/codex-auth
